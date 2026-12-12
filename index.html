@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bully Light Merger | Web UI</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bully Lighting Merger" />
+    <meta
+      property="og:description"
+      content="Load-order-based XML merging tool for Bully: Scholarship Edition light placements." />
+    <meta property="og:image" content="assets/img/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="assets/img/og-preview.png" />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <script src="js/tailwind-style.js"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cascadia+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/init.js"></script>
+  </head>
+  <body
+    class="flex flex-col h-screen overflow-hidden font-sans transition-colors duration-150 bg-light-bg text-light-text dark:bg-dark-bg dark:text-dark-text">
+    <!-- Hidden File Input for Adding Mods -->
+    <input
+      type="file"
+      id="mod-file-input"
+      accept=".xml"
+      multiple
+      class="hidden"
+      onchange="handleFilesSelected(event)" />
+
+    <!-- =================================================================== -->
+    <!-- TOP MENU BAR -->
+    <!-- =================================================================== -->
+    <header
+      class="z-30 shadow-[0_2px_4px_0_rgba(0,0,0,0.1)] flex items-center px-2 border-b h-9 bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border all shrink-0">
+      <!-- ----------------------------------------------------------------- -->
+      <!-- File Menu -->
+      <!-- ----------------------------------------------------------------- -->
+      <div class="relative dropdown-container">
+        <button
+          onclick="toggleMenu('menu-file')"
+          class="px-3 py-1 font-medium rounded hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover text-light-text dark:text-dark-text focus:outline-none">
+          File
+        </button>
+        <div
+          id="menu-file"
+          class="dropdown-menu hidden absolute left-0 mt-1 w-52 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg shadow-lg py-1.5 z-50">
+          <button
+            onclick="triggerAddMod(); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover flex justify-between items-center">
+            <span>Add Mod File…</span>
+            <span class="text-light-textMuted dark:text-dark-textMuted"
+              >Ctrl+O</span
+            >
+          </button>
+          <button
+            onclick="focusOutputInput(); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover">
+            Set Output Filename…
+          </button>
+          <div
+            class="my-1 border-t border-light-border dark:border-dark-border"></div>
+          <button
+            onclick="clearAllMods(); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 text-light-danger dark:text-dark-danger hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover">
+            Clear All Layers
+          </button>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- View Menu -->
+      <!-- ----------------------------------------------------------------- -->
+      <div class="relative dropdown-container">
+        <button
+          onclick="toggleMenu('menu-view')"
+          class="px-3 py-1 font-medium rounded hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover text-light-text dark:text-dark-text focus:outline-none">
+          View
+        </button>
+        <div
+          id="menu-view"
+          class="dropdown-menu hidden absolute left-0 mt-1 w-48 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg shadow-lg py-1.5 z-50">
+          <div
+            class="px-3.5 py-1 font-semibold uppercase tracking-wider text-light-textMuted dark:text-dark-textMuted">
+            Appearance
+          </div>
+          <button
+            onclick="setTheme('system'); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover flex items-center justify-between">
+            <span>System</span>
+            <span
+              id="check-system"
+              class="theme-check text-light-accent dark:text-dark-accent"
+              >✓</span
+            >
+          </button>
+          <button
+            onclick="setTheme('dark'); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover flex items-center justify-between">
+            <span>Dark</span>
+            <span
+              id="check-dark"
+              class="hidden theme-check text-light-accent dark:text-dark-accent"
+              >✓</span
+            >
+          </button>
+          <button
+            onclick="setTheme('light'); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover flex items-center justify-between">
+            <span>Light</span>
+            <span
+              id="check-light"
+              class="hidden theme-check text-light-accent dark:text-dark-accent"
+              >✓</span
+            >
+          </button>
+          <div
+            class="my-1 border-t border-light-border dark:border-dark-border"></div>
+          <button
+            onclick="clearLog(); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover">
+            Clear Activity Log
+          </button>
+        </div>
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- Run Menu -->
+      <!-- ----------------------------------------------------------------- -->
+      <div class="relative dropdown-container">
+        <button
+          onclick="toggleMenu('menu-run')"
+          class="px-3 py-1 font-medium rounded hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover text-light-text dark:text-dark-text focus:outline-none">
+          Run
+        </button>
+        <div
+          id="menu-run"
+          class="dropdown-menu hidden absolute left-0 mt-1 w-44 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg shadow-lg py-1.5 z-50">
+          <button
+            onclick="executeMerge(); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover flex justify-between items-center">
+            <span>Run Merge</span>
+            <span class="text-light-textMuted dark:text-dark-textMuted"
+              >F5</span
+            >
+          </button>
+          <!-- <button
+            onclick="loadDemoLayers(); closeAllMenus()"
+            class="w-full text-left px-3.5 py-1.5 hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover text-light-accent dark:text-dark-accent">
+            Load Sample Mods
+          </button> -->
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pr-2 ml-auto">
+        <span class="font-mono text-light-textMuted dark:text-dark-textMuted"
+          >Bully Light Merger | Web</span
+        >
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- MAIN CONTENT AREA (Split 60% Workspace / 40% Activity Log) -->
+    <!-- =================================================================== -->
+    <main class="flex flex-col flex-1 overflow-hidden md:flex-row">
+      <!-- ----------------------------------------------------------------- -->
+      <!-- LEFT PANEL: WORKSPACE -->
+      <!-- ----------------------------------------------------------------- -->
+      <section class="w-full p-5 space-y-6 overflow-y-auto md:w-3/5">
+        <!-- 1. Base File -->
+        <div>
+          <div class="flex items-start gap-2.5 mb-2.5">
+            <span
+              class="w-5 h-5 rounded-full bg-light-accent dark:bg-dark-accent text-white font-bold flex items-center justify-center shrink-0 mt-0.5"
+              >1</span
+            >
+            <div>
+              <h2 class="font-bold leading-tight all">Base File</h2>
+              <p class="text-light-textMuted dark:text-dark-textMuted">
+                Fixed starting point for every merge.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="h-16 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-xl px-3.5 flex items-center justify-between">
+            <div>
+              <div
+                class="font-mono font-medium text-light-text dark:text-dark-text">
+                vanilla_lights.xml
+              </div>
+              <div class="text-light-textMuted dark:text-dark-textMuted mt-0.5">
+                Scholarship Edition standard
+              </div>
+            </div>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-light-surfaceAlt dark:bg-dark-surfaceAlt text-light-textMuted dark:text-dark-textMuted">
+              🔒 Locked
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. Mod Layers -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-start gap-2.5">
+              <span
+                class="w-5 h-5 rounded-full bg-light-accent dark:bg-dark-accent text-white font-bold flex items-center justify-center shrink-0 mt-0.5"
+                >2</span
+              >
+              <div>
+                <h2 class="font-bold leading-tight all">Mod Layers</h2>
+                <p class="text-light-textMuted dark:text-dark-textMuted">
+                  Later layers override earlier ones.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- <button
+                onclick="loadDemoLayers()"
+                title="Load dummy layers for quick UI testing"
+                class="h-8 px-2.5 rounded-lg font-semibold bg-light-surfaceAlt dark:bg-dark-surfaceAlt hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover text-light-textMuted dark:text-dark-textMuted transition">
+                + Sample
+              </button> -->
+              <button
+                onclick="triggerAddMod()"
+                class="px-4 py-2 font-bold text-white transition rounded shadow-sm bg-light-accent hover:bg-light-accentHover dark:bg-dark-accent dark:hover:bg-dark-accentHover">
+                + Add Layer
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropzone & Mod List Container -->
+          <div id="dropzone" class="transition-colors rounded-xl">
+            <div id="mod-list-container" class="space-y-1.5">
+              <!-- Rendered dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div
+              id="empty-state"
+              onclick="triggerAddMod()"
+              class="p-6 text-center transition border border-dashed cursor-pointer border-light-border dark:border-dark-border hover:border-light-accent dark:hover:border-dark-accent rounded-xl">
+              <p class="text-light-textMuted dark:text-dark-textMuted">
+                No mod layers yet — click
+                <span
+                  class="font-semibold text-light-accent dark:text-dark-accent"
+                  >+ Add Layer</span
+                >
+                or drag & drop XML files here to start stacking overrides.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Output -->
+        <div>
+          <div class="flex items-start gap-2.5 mb-2.5">
+            <span
+              class="w-5 h-5 rounded-full bg-light-accent dark:bg-dark-accent text-white font-bold flex items-center justify-center shrink-0 mt-0.5"
+              >3</span
+            >
+            <div>
+              <h2 class="font-bold leading-tight all">Output</h2>
+              <p class="text-light-textMuted dark:text-dark-textMuted">
+                Where the merged file will be saved.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="input-output-path"
+              value="gsa_info.xml"
+              onchange="handleOutputChange(this.value)"
+              class="flex-1 px-3 font-mono border rounded-lg h-9 bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border text-light-text dark:text-dark-text focus:outline-none focus:border-light-accent dark:focus:border-dark-accent" />
+            <button
+              onclick="simulateBrowseOutput()"
+              class="px-4 py-2 font-bold transition rounded bg-light-surfaceAlt dark:bg-dark-surfaceAlt hover:bg-light-ghostHover dark:hover:bg-dark-ghostHover text-light-text dark:text-dark-text">
+              Browse...
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VERTICAL DIVIDER -->
+      <div
+        class="hidden w-px md:block bg-light-border dark:bg-dark-border shrink-0"></div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- RIGHT PANEL: ACTIVITY LOG -->
+      <!-- ----------------------------------------------------------------- -->
+      <section class="flex flex-col w-full p-4 overflow-hidden md:w-2/5">
+        <div class="flex items-center justify-between px-1 mb-2">
+          <h2 class="font-bold all">Activity Log</h2>
+          <button
+            onclick="clearLog()"
+            class="transition text-light-textMuted dark:text-dark-textMuted hover:text-light-text dark:hover:text-dark-text">
+            Clear
+          </button>
+        </div>
+
+        <div
+          id="log-container"
+          class="flex-1 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-xl p-3 font-mono text-sm leading-relaxed overflow-y-auto select-text space-y-0.5">
+          <!-- Logs injected via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM STATUS BAR -->
+    <!-- =================================================================== -->
+    <footer
+      class="py-4 shadow-[0_-2px_4px_0_rgba(0,0,0,0.1)] bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border px-4 flex items-center justify-between shrink-0">
+      <!-- ----------------------------------------------------------------- -->
+      <!-- LEFT: STATUS -->
+      <!-- ----------------------------------------------------------------- -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2">
+          <span
+            id="status-dot"
+            class="all text-light-success dark:text-dark-success"
+            >●</span
+          >
+          <span id="status-text" class="font-bold">Ready</span>
+        </div>
+        <span
+          id="layer-count"
+          class="text-light-textMuted dark:text-dark-textMuted"
+          >0 layers</span
+        >
+      </div>
+
+      <!-- ----------------------------------------------------------------- -->
+      <!-- RIGHT: MERGE BUTTON -->
+      <!-- ----------------------------------------------------------------- -->
+      <button
+        id="btn-merge"
+        onclick="executeMerge()"
+        class="flex items-center gap-2 px-4 py-2 font-bold text-white transition rounded shadow-sm bg-light-accent hover:bg-light-accentHover dark:bg-dark-accent dark:hover:bg-dark-accentHover disabled:opacity-50 disabled:cursor-not-allowed">
+        <span>▶</span>
+        <span>Merge</span>
+      </button>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
